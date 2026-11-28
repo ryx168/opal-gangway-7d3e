@@ -162,6 +162,23 @@ def upscale4(img, net, tile=320, pad=16):
     return Image.fromarray((out * 255 + .5).astype(np.uint8))
 
 
+def struct_mask(init, h, w, thr=2.5, k=33):
+    """1 where the model render has something drawn, 0 where it is one flat colour (a bare ceiling or floor disc).
+
+    The flat parts are what came out as dead beige bands: img2img at .7 keeps a flat colour flat. They are
+    given more freedom instead (see the callback in main). Feathered, and wrapped left/right like everything here."""
+    g = torch.from_numpy(np.asarray(init.convert('L'), dtype=np.float32))[None, None]
+    p = k // 2
+
+    def box(x):
+        x = torch.cat([x[..., -p:], x, x[..., :p]], -1)
+        x = F.pad(x, (0, 0, p, p), mode='replicate')
+        return F.avg_pool2d(x, k, stride=1)
+    sd = (box(g * g) - box(g) ** 2).clamp(min=0).sqrt()
+    m = box(box((sd > thr).float()))
+    return F.interpolate(m, size=(h, w), mode='area').clamp(0, 1)
+
+
 def finish(img, net, path):
     t = time.time()
     big = upscale4(img, net).resize((4096, 2048), Image.LANCZOS)
@@ -185,12 +202,25 @@ def sheet(mode, ids):
     y = 0
     for r in rows: s.paste(r, (0, y)); y += r.height + 12
     s.save(os.path.join(ROOT, 'out', f'sheet_{mode}.jpg'), quality=88)
+    full = []
+    for i in ids:
+        p = os.path.join(ROOT, 'out', mode, i + '.jpg')
+        if not os.path.exists(p): continue
+        row = Image.new('RGB', (1138 * 2 + 12, 569), 'white')
+        row.paste(Image.open(os.path.join(ROOT, 'prev', i + '.jpg')).resize((1138, 569), Image.LANCZOS), (0, 0))
+        row.paste(Image.open(p).resize((1138, 569), Image.LANCZOS), (1150, 0)); full.append(row)
+    f = Image.new('RGB', (full[0].width, sum(r.height + 12 for r in full)), 'white')
+    y = 0
+    for r in full: f.paste(r, (0, y)); y += r.height + 12
+    f.save(os.path.join(ROOT, 'out', f'sheet_full_{mode}.jpg'), quality=88)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--mode', default='both'); ap.add_argument('--ids', default='piazza sanctuary sabatinis'); ap.add_argument('--shard', default='0/1')
     ap.add_argument('--strength', type=float, default=.7); ap.add_argument('--steps', type=int, default=26); ap.add_argument('--guidance', type=float, default=6.5)
+    ap.add_argument('--flat', type=float, default=.86, help='strength for the flat parts of the model render (0 = same as --strength)')
+    ap.add_argument('--size', type=int, default=1536, help='diffusion width; height is half. Smaller only for a quick smoke test')
     a = ap.parse_args()
     V = {v['id']: v for v in json.load(open(os.path.join(ROOT, 'venues.json'), encoding='utf-8'))}
     ids = list(V) if a.ids.strip() == 'all' else [i for i in a.ids.split() if i in V]
@@ -224,16 +254,40 @@ def main():
         os.makedirs(os.path.join(ROOT, 'out', 'regen'), exist_ok=True); idx = []
         for i in ids:
             t = time.time(); seed = sum(map(ord, i)) * 7919 % 100000
-            init = Image.open(os.path.join(ROOT, 'base', i + '.jpg')).convert('RGB').resize((1536, 768), Image.LANCZOS)
+            init = Image.open(os.path.join(ROOT, 'base', i + '.jpg')).convert('RGB').resize((a.size, a.size // 2), Image.LANCZOS)
             pe, ne, ppe, npe = emb[i]
+            hi = max(a.strength, a.flat)
+            n_lo, n_hi = min(int(a.steps * a.strength), a.steps), min(int(a.steps * hi), a.steps)
+            extra = n_hi - n_lo          # the first steps of the run, which only the flat parts are free in
+            kw = {}; flat_share = 0.0
+            if extra > 0:
+                g = torch.Generator().manual_seed(seed + 1)
+                x0 = pipe.vae.encode(pipe.image_processor.preprocess(init).to(torch.float32)).latent_dist.sample(g) * pipe.vae.config.scaling_factor
+                m = struct_mask(init, x0.shape[-2], x0.shape[-1]).to(x0.dtype)
+                flat_share = float(1 - m.mean())
+                nz = torch.randn(x0.shape, generator=g, dtype=x0.dtype)
+
+                def pin(p, k, t, cb, x0=x0, m=m, nz=nz, extra=extra):
+                    # Until the run reaches the noise level a plain --strength run would have started at, the drawn
+                    # parts are held to the model render (noised to the current level) and only the flat parts
+                    # develop. After that everything is denoised together, exactly as before.
+                    if k < extra:
+                        ts = p.scheduler.timesteps
+                        j = int((ts == t).nonzero()[0]) + 1
+                        held = p.scheduler.add_noise(x0, nz, ts[j:j + 1])
+                        cb['latents'] = m * held + (1 - m) * cb['latents']
+                    return cb
+                kw = dict(callback_on_step_end=pin, callback_on_step_end_tensor_inputs=['latents'])
             img = pipe(prompt_embeds=pe, negative_prompt_embeds=ne, pooled_prompt_embeds=ppe, negative_pooled_prompt_embeds=npe, image=init,
-                       strength=a.strength, num_inference_steps=a.steps, guidance_scale=a.guidance, generator=torch.Generator().manual_seed(seed)).images[0]
+                       strength=hi if extra > 0 else a.strength, num_inference_steps=a.steps, guidance_scale=a.guidance,
+                       generator=torch.Generator().manual_seed(seed), **kw).images[0]
             t1 = time.time() - t
-            img.save(os.path.join(ROOT, 'out', 'regen', i + '_1536.jpg'), quality=92)
+            img.save(os.path.join(ROOT, 'out', 'regen', i + '_1536.jpg'), quality=92)   # the diffusion output itself, before the 4x pass
             dt = finish(img, net, os.path.join(ROOT, 'out', 'regen', i + '.jpg'))
-            idx.append({'id': i, 'model': 'SSD-1B (img2img from the 3D model render, seamless) + Real-ESRGAN x4', 'prompt': prompt(V[i]), 'seed': seed, 'strength': a.strength, 'steps': a.steps})
+            idx.append({'id': i, 'model': 'SSD-1B (img2img from the 3D model render, seamless) + Real-ESRGAN x4', 'prompt': prompt(V[i]), 'seed': seed, 'strength': a.strength, 'steps': a.steps,
+                        'flat_strength': hi if extra > 0 else a.strength, 'flat_share': round(flat_share, 3)})
             json.dump(idx, open(os.path.join(ROOT, 'out', 'regen', f'index_{si}.json'), 'w'), ensure_ascii=False, indent=1)
-            print('regen', i, f'diffusion {t1:.0f}s + upscale {dt:.0f}s', flush=True)
+            print('regen', i, f'diffusion {t1:.0f}s + upscale {dt:.0f}s', f'flat {flat_share:.0%} at {hi if extra > 0 else a.strength}', flush=True)
         sheet('regen', ids)
 
 

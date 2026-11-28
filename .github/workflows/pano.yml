@@ -13,6 +13,12 @@ on:
         default: '0.7'
       steps:
         default: '26'
+      flat:
+        description: 'strength for the flat parts of the model render (0 = off)'
+        default: '0.86'
+      size:
+        description: 'diffusion width (1536; smaller only for a smoke test)'
+        default: '1536'
       shards:
         description: 'parallel jobs'
         default: '1'
@@ -63,11 +69,13 @@ jobs:
           MODE: ${{ inputs.mode }}
           STRENGTH: ${{ inputs.strength }}
           STEPS: ${{ inputs.steps }}
+          FLAT: ${{ inputs.flat }}
+          SIZE: ${{ inputs.size }}
           SHARDS: ${{ inputs.shards }}
           SHARD: ${{ matrix.shard }}
         run: |
           free -g | head -2; nproc
-          python gen.py --mode "$MODE" --ids "$IDS" --strength "$STRENGTH" --steps "$STEPS" --shard "$SHARD/$SHARDS"
+          python gen.py --mode "$MODE" --ids "$IDS" --strength "$STRENGTH" --steps "$STEPS" --flat "$FLAT" --size "$SIZE" --shard "$SHARD/$SHARDS"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
