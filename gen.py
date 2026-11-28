@@ -179,6 +179,28 @@ def struct_mask(init, h, w, thr=2.5, k=33):
     return F.interpolate(m, size=(h, w), mode='area').clamp(0, 1)
 
 
+def fill_bands(init, thr=2.0, edge=.2):
+    """Stretch the drawn strip of a model render over its dead top and bottom bands.
+
+    Many renders are a strip of room between two bands of one solid colour. Diffusion reads that as a letterboxed
+    picture and keeps the bars (the atrium did, even with the flat parts set free). So the outer fifth of the strip
+    is pulled out to the frame edge, eased so it joins the untouched middle without a kink: floor and ceiling are
+    stretched like that in a real equirectangular picture anyway, and the bands get colour to grow from."""
+    a = np.asarray(init, dtype=np.float32); H = a.shape[0]
+    alive = np.nonzero(a.mean(2).std(1) >= thr)[0]
+    if not len(alive): return init, 0.0
+    y0, y1 = int(alive[0]), int(alive[-1]) + 1
+    if y0 < 4 and H - y1 < 4: return init, 0.0
+    h = y1 - y0; b = max(2.0, edge * h); src = np.arange(H, dtype=np.float32)
+    if y0 >= 4:
+        A = y0 + b; t = np.arange(int(A)) / A; src[:int(A)] = y0 + b * t ** (A / b)
+    if H - y1 >= 4:
+        A = (H - y1) + b; n = int(A); t = (np.arange(n)[::-1] + 1) / A; src[H - n:] = (y1 - 1) - b * t ** (A / b)
+    src = src.clip(y0, y1 - 1); lo = np.floor(src).astype(int); hi = np.minimum(lo + 1, y1 - 1); f = (src - lo)[:, None, None]
+    out = a[lo] * (1 - f) + a[hi] * f
+    return Image.fromarray(out.clip(0, 255).astype(np.uint8)), float((y0 + H - y1) / H)
+
+
 def finish(img, net, path):
     t = time.time()
     big = upscale4(img, net).resize((4096, 2048), Image.LANCZOS)
@@ -220,6 +242,7 @@ def main():
     ap.add_argument('--mode', default='both'); ap.add_argument('--ids', default='piazza sanctuary sabatinis'); ap.add_argument('--shard', default='0/1')
     ap.add_argument('--strength', type=float, default=.7); ap.add_argument('--steps', type=int, default=26); ap.add_argument('--guidance', type=float, default=6.5)
     ap.add_argument('--flat', type=float, default=.86, help='strength for the flat parts of the model render (0 = same as --strength)')
+    ap.add_argument('--fill', type=int, default=0, help='1 = stretch the drawn strip over dead top/bottom bands of the model render first')
     ap.add_argument('--size', type=int, default=1536, help='diffusion width; height is half. Smaller only for a quick smoke test')
     a = ap.parse_args()
     V = {v['id']: v for v in json.load(open(os.path.join(ROOT, 'venues.json'), encoding='utf-8'))}
@@ -255,6 +278,7 @@ def main():
         for i in ids:
             t = time.time(); seed = sum(map(ord, i)) * 7919 % 100000
             init = Image.open(os.path.join(ROOT, 'base', i + '.jpg')).convert('RGB').resize((a.size, a.size // 2), Image.LANCZOS)
+            init, dead = fill_bands(init) if a.fill else (init, 0.0)
             pe, ne, ppe, npe = emb[i]
             hi = max(a.strength, a.flat)
             n_lo, n_hi = min(int(a.steps * a.strength), a.steps), min(int(a.steps * hi), a.steps)
@@ -285,9 +309,9 @@ def main():
             img.save(os.path.join(ROOT, 'out', 'regen', i + '_1536.jpg'), quality=92)   # the diffusion output itself, before the 4x pass
             dt = finish(img, net, os.path.join(ROOT, 'out', 'regen', i + '.jpg'))
             idx.append({'id': i, 'model': 'SSD-1B (img2img from the 3D model render, seamless) + Real-ESRGAN x4', 'prompt': prompt(V[i]), 'seed': seed, 'strength': a.strength, 'steps': a.steps,
-                        'flat_strength': hi if extra > 0 else a.strength, 'flat_share': round(flat_share, 3)})
+                        'flat_strength': hi if extra > 0 else a.strength, 'flat_share': round(flat_share, 3), 'dead_bands_filled': round(dead, 3)})
             json.dump(idx, open(os.path.join(ROOT, 'out', 'regen', f'index_{si}.json'), 'w'), ensure_ascii=False, indent=1)
-            print('regen', i, f'diffusion {t1:.0f}s + upscale {dt:.0f}s', f'flat {flat_share:.0%} at {hi if extra > 0 else a.strength}', flush=True)
+            print('regen', i, f'diffusion {t1:.0f}s + upscale {dt:.0f}s', f'flat {flat_share:.0%} at {hi if extra > 0 else a.strength}', f'dead bands {dead:.0%} filled', flush=True)
         sheet('regen', ids)
 
 
