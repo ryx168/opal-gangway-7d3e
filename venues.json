@@ -1,0 +1,466 @@
+[
+ {
+  "id": "medical",
+  "zh": "醫療中心",
+  "en": "Medical Center",
+  "cat": "service",
+  "deck": 4,
+  "indoor": true
+ },
+ {
+  "id": "gangway",
+  "zh": "登船口與接駁艇大廳",
+  "en": "Gangway & Tender Lobby",
+  "cat": "service",
+  "deck": 4,
+  "indoor": true
+ },
+ {
+  "id": "lotus",
+  "zh": "蓮花水療中心",
+  "en": "Lotus Spa",
+  "cat": "spa",
+  "deck": 5,
+  "indoor": true
+ },
+ {
+  "id": "enclave",
+  "zh": "靜謐水療區",
+  "en": "The Enclave",
+  "cat": "spa",
+  "deck": 5,
+  "indoor": true
+ },
+ {
+  "id": "salon",
+  "zh": "美容美髮沙龍",
+  "en": "Beauty Salon",
+  "cat": "spa",
+  "deck": 5,
+  "indoor": true
+ },
+ {
+  "id": "shorex",
+  "zh": "岸上觀光服務台",
+  "en": "Shore Excursions Desk",
+  "cat": "service",
+  "deck": 5,
+  "indoor": true
+ },
+ {
+  "id": "guestsvc",
+  "zh": "賓客服務台",
+  "en": "Guest Services",
+  "cat": "service",
+  "deck": 5,
+  "indoor": true
+ },
+ {
+  "id": "sabatinis",
+  "zh": "Sabatini’s 義大利餐廳",
+  "en": "Sabatini’s Italian Trattoria",
+  "cat": "dining",
+  "deck": 5,
+  "indoor": true
+ },
+ {
+  "id": "omalleys",
+  "zh": "O’Malley’s 愛爾蘭酒吧",
+  "en": "O’Malley’s Irish Pub",
+  "cat": "bar",
+  "deck": 5,
+  "indoor": true
+ },
+ {
+  "id": "intlcafe",
+  "zh": "國際咖啡館與海上好酒",
+  "en": "International Café & Good Spirits at Sea",
+  "cat": "dining",
+  "deck": 5,
+  "indoor": true
+ },
+ {
+  "id": "piazza",
+  "zh": "中庭廣場",
+  "en": "The Piazza",
+  "cat": "ent",
+  "deck": 5,
+  "indoor": true
+ },
+ {
+  "id": "shops5",
+  "zh": "公主精品店",
+  "en": "The Shops of Princess",
+  "cat": "shop",
+  "deck": 5,
+  "indoor": true
+ },
+ {
+  "id": "fcl",
+  "zh": "未來航程與會員服務",
+  "en": "Future Cruise & Loyalty",
+  "cat": "service",
+  "deck": 5,
+  "indoor": true
+ },
+ {
+  "id": "symphony",
+  "zh": "交響樂主餐廳",
+  "en": "Symphony Dining Room",
+  "cat": "dining",
+  "deck": 5,
+  "indoor": true
+ },
+ {
+  "id": "theater",
+  "zh": "公主劇院",
+  "en": "Princess Theater",
+  "cat": "ent",
+  "deck": 6,
+  "indoor": true
+ },
+ {
+  "id": "arcade",
+  "zh": "船長遊樂場",
+  "en": "Captain’s Arcade",
+  "cat": "ent",
+  "deck": 6,
+  "indoor": true
+ },
+ {
+  "id": "doubledown",
+  "zh": "Double Down 酒吧",
+  "en": "Double Down Bar",
+  "cat": "bar",
+  "deck": 6,
+  "indoor": true
+ },
+ {
+  "id": "casino",
+  "zh": "豪華賭場",
+  "en": "Grand Casino",
+  "cat": "ent",
+  "deck": 6,
+  "indoor": true
+ },
+ {
+  "id": "bellinis",
+  "zh": "Bellini’s 雞尾酒吧",
+  "en": "Bellini’s",
+  "cat": "bar",
+  "deck": 6,
+  "indoor": true
+ },
+ {
+  "id": "alfredos",
+  "zh": "Alfredo’s 披薩屋",
+  "en": "Alfredo’s Pizzeria",
+  "cat": "dining",
+  "deck": 6,
+  "indoor": true
+ },
+ {
+  "id": "artgallery",
+  "zh": "藝術畫廊",
+  "en": "Fine Art Gallery",
+  "cat": "shop",
+  "deck": 6,
+  "indoor": true
+ },
+ {
+  "id": "concerto",
+  "zh": "協奏曲主餐廳",
+  "en": "Concerto Dining Room",
+  "cat": "dining",
+  "deck": 6,
+  "indoor": true
+ },
+ {
+  "id": "chefstable",
+  "zh": "主廚之桌 Lumière",
+  "en": "Chef’s Table Lumière",
+  "cat": "dining",
+  "deck": 6,
+  "indoor": true
+ },
+ {
+  "id": "allegro",
+  "zh": "快板主餐廳",
+  "en": "Allegro Dining Room",
+  "cat": "dining",
+  "deck": 6,
+  "indoor": true
+ },
+ {
+  "id": "shops7",
+  "zh": "公主精品店（第 7 層）",
+  "en": "The Shops of Princess (Deck 7)",
+  "cat": "shop",
+  "deck": 7,
+  "indoor": true
+ },
+ {
+  "id": "catch",
+  "zh": "The Catch by Rudi 海鮮餐廳",
+  "en": "The Catch by Rudi",
+  "cat": "dining",
+  "deck": 7,
+  "indoor": true
+ },
+ {
+  "id": "insider",
+  "zh": "公主資訊台",
+  "en": "Princess Insider Desk",
+  "cat": "service",
+  "deck": 7,
+  "indoor": true
+ },
+ {
+  "id": "sushi",
+  "zh": "海洋露台壽司吧",
+  "en": "Ocean Terrace Sushi",
+  "cat": "dining",
+  "deck": 7,
+  "indoor": true
+ },
+ {
+  "id": "livecafe",
+  "zh": "Princess Live! 咖啡館",
+  "en": "Princess Live! Café",
+  "cat": "dining",
+  "deck": 7,
+  "indoor": true
+ },
+ {
+  "id": "live",
+  "zh": "Princess Live! 攝影棚",
+  "en": "Princess Live!",
+  "cat": "ent",
+  "deck": 7,
+  "indoor": true
+ },
+ {
+  "id": "crown",
+  "zh": "皇冠燒烤與酒吧",
+  "en": "Crown Grill & Bar",
+  "cat": "dining",
+  "deck": 7,
+  "indoor": true
+ },
+ {
+  "id": "photo",
+  "zh": "公主攝影",
+  "en": "Princess Photo",
+  "cat": "shop",
+  "deck": 7,
+  "indoor": true
+ },
+ {
+  "id": "vista",
+  "zh": "遠景酒廊",
+  "en": "Vista Lounge",
+  "cat": "ent",
+  "deck": 7,
+  "indoor": true
+ },
+ {
+  "id": "concierge",
+  "zh": "禮賓酒廊",
+  "en": "Concierge Lounge",
+  "cat": "service",
+  "deck": 14,
+  "indoor": true
+ },
+ {
+  "id": "meeting",
+  "zh": "會議套房",
+  "en": "Meeting Suite",
+  "cat": "service",
+  "deck": 14,
+  "indoor": true
+ },
+ {
+  "id": "saltydog",
+  "zh": "Salty Dog 燒烤吧",
+  "en": "Salty Dog Café Grill",
+  "cat": "dining",
+  "deck": 16,
+  "indoor": false
+ },
+ {
+  "id": "slice",
+  "zh": "Alfredo’s 披薩小站",
+  "en": "Alfredo’s Slice",
+  "cat": "dining",
+  "deck": 16,
+  "indoor": false
+ },
+ {
+  "id": "fountainbar",
+  "zh": "噴泉泳池酒吧",
+  "en": "Fountain Pool Bar",
+  "cat": "bar",
+  "deck": 16,
+  "indoor": false
+ },
+ {
+  "id": "fountain",
+  "zh": "噴泉泳池",
+  "en": "Fountain Pool",
+  "cat": "pool",
+  "deck": 16,
+  "indoor": false
+ },
+ {
+  "id": "mots",
+  "zh": "星空露天電影",
+  "en": "Movies Under the Stars",
+  "cat": "ent",
+  "deck": 16,
+  "indoor": false
+ },
+ {
+  "id": "seaview",
+  "zh": "海景酒吧",
+  "en": "SeaView Bar",
+  "cat": "bar",
+  "deck": 16,
+  "indoor": false
+ },
+ {
+  "id": "seawalk",
+  "zh": "海上玻璃步道",
+  "en": "SeaWalk",
+  "cat": "outdoor",
+  "deck": 16,
+  "indoor": false
+ },
+ {
+  "id": "swirls",
+  "zh": "Swirls 霜淇淋",
+  "en": "Swirls",
+  "cat": "dining",
+  "deck": 16,
+  "indoor": false
+ },
+ {
+  "id": "bistro",
+  "zh": "地平線小館與烘焙坊",
+  "en": "Horizon Bistro & The Bakery",
+  "cat": "dining",
+  "deck": 16,
+  "indoor": true
+ },
+ {
+  "id": "wfm",
+  "zh": "世界新鮮市集自助餐",
+  "en": "World Fresh Marketplace",
+  "cat": "dining",
+  "deck": 16,
+  "indoor": true
+ },
+ {
+  "id": "wakeview",
+  "zh": "船尾浪花酒吧",
+  "en": "Wake View Bar",
+  "cat": "bar",
+  "deck": 16,
+  "indoor": false
+ },
+ {
+  "id": "conservatory",
+  "zh": "好萊塢溫室",
+  "en": "Hollywood Conservatory",
+  "cat": "pool",
+  "deck": 17,
+  "indoor": true
+ },
+ {
+  "id": "poolclub",
+  "zh": "好萊塢泳池俱樂部與按摩池",
+  "en": "Hollywood Pool Club & Hot Tubs",
+  "cat": "pool",
+  "deck": 17,
+  "indoor": false
+ },
+ {
+  "id": "pingpong",
+  "zh": "乒乓球",
+  "en": "Table Tennis",
+  "cat": "sport",
+  "deck": 17,
+  "indoor": false
+ },
+ {
+  "id": "fitness",
+  "zh": "健身中心",
+  "en": "Fitness Center",
+  "cat": "spa",
+  "deck": 17,
+  "indoor": true
+ },
+ {
+  "id": "beachhouse",
+  "zh": "海灘屋（13–17 歲青少年）",
+  "en": "The Beach House (teens 13–17)",
+  "cat": "kids",
+  "deck": 17,
+  "indoor": true
+ },
+ {
+  "id": "lodge",
+  "zh": "小屋（8–12 歲）",
+  "en": "The Lodge (ages 8–12)",
+  "cat": "kids",
+  "deck": 17,
+  "indoor": true
+ },
+ {
+  "id": "treehouse",
+  "zh": "樹屋（3–7 歲）",
+  "en": "The Treehouse (ages 3–7)",
+  "cat": "kids",
+  "deck": 17,
+  "indoor": true
+ },
+ {
+  "id": "photostudio",
+  "zh": "攝影工作室",
+  "en": "Photo Studio",
+  "cat": "shop",
+  "deck": 17,
+  "indoor": true
+ },
+ {
+  "id": "sanctuary",
+  "zh": "聖殿休憩區",
+  "en": "The Sanctuary",
+  "cat": "spa",
+  "deck": 18,
+  "indoor": false
+ },
+ {
+  "id": "court",
+  "zh": "中央球場",
+  "en": "Center Court",
+  "cat": "sport",
+  "deck": 18,
+  "indoor": false
+ },
+ {
+  "id": "shuffle",
+  "zh": "沙狐球",
+  "en": "Shuffleboard",
+  "cat": "sport",
+  "deck": 18,
+  "indoor": false
+ },
+ {
+  "id": "greens",
+  "zh": "迷你高爾夫球場",
+  "en": "The Greens Mini Golf",
+  "cat": "sport",
+  "deck": 19,
+  "indoor": false
+ }
+]

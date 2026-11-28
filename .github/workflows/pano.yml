@@ -1,0 +1,76 @@
+name: pano
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: 'venue ids separated by spaces, or "all"'
+        default: 'piazza sanctuary sabatinis'
+      mode:
+        description: 'regen | upscale | both'
+        default: 'both'
+      strength:
+        description: 'img2img strength for regen (0-1)'
+        default: '0.7'
+      steps:
+        default: '26'
+      shards:
+        description: 'parallel jobs'
+        default: '1'
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.m.outputs.shards }}
+    steps:
+      - id: m
+        env:
+          N: ${{ inputs.shards }}
+        run: echo "shards=$(python3 -c "import os,json;print(json.dumps(list(range(max(1,min(20,int(os.environ['N'])))))))")" >> "$GITHUB_OUTPUT"
+  gen:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Python packages (CPU torch)
+        run: |
+          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet diffusers transformers accelerate safetensors pillow numpy
+      - name: Model cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            weights
+          key: models-ssd1b-esrgan-v1
+      - name: Real-ESRGAN weights
+        run: |
+          mkdir -p weights
+          test -s weights/RealESRGAN_x4plus.pth || curl -fsSL -o weights/RealESRGAN_x4plus.pth https://github.com/xinntao/Real-ESRGAN/releases/download/v0.1.0/RealESRGAN_x4plus.pth
+          ls -l weights
+      - name: Generate
+        env:
+          IDS: ${{ inputs.ids }}
+          MODE: ${{ inputs.mode }}
+          STRENGTH: ${{ inputs.strength }}
+          STEPS: ${{ inputs.steps }}
+          SHARDS: ${{ inputs.shards }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          free -g | head -2; nproc
+          python gen.py --mode "$MODE" --ids "$IDS" --strength "$STRENGTH" --steps "$STEPS" --shard "$SHARD/$SHARDS"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pano-${{ matrix.shard }}
+          path: out
+          retention-days: 14
